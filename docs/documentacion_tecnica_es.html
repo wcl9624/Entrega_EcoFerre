@@ -1,0 +1,433 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoFerre - Manual Técnico</title>
+<style>
+    :root {
+        --azul: #0A3D62;
+        --amarillo: #FBC531;
+        --texto: #263238;
+        --fondo: #f4f6f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--fondo);
+        color: var(--texto);
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.65;
+    }
+    .documento {
+        max-width: 1050px;
+        margin: 30px auto;
+        padding: 55px 65px;
+        background: white;
+        box-shadow: 0 2px 14px #00000015;
+    }
+    .portada {
+        min-height: 500px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        border-bottom: 6px solid var(--amarillo);
+        margin-bottom: 45px;
+    }
+    .portada h1 {
+        color: var(--azul);
+        font-size: 42px;
+        margin-bottom: 8px;
+    }
+    .portada h2 {
+        font-size: 23px;
+        font-weight: normal;
+    }
+    .portada p { margin-top: 45px; }
+    h2 {
+        color: var(--azul);
+        border-bottom: 2px solid var(--amarillo);
+        padding-bottom: 8px;
+        margin-top: 38px;
+    }
+    h3 { color: var(--azul); margin-top: 25px; }
+    code {
+        background: #edf1f5;
+        padding: 2px 5px;
+        border-radius: 3px;
+    }
+    pre {
+        background: #edf1f5;
+        padding: 15px;
+        overflow-x: auto;
+        border-left: 4px solid var(--azul);
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 18px 0;
+    }
+    th, td {
+        border: 1px solid #ccd3d9;
+        padding: 10px;
+        text-align: left;
+        vertical-align: top;
+    }
+    th { background: var(--azul); color: white; }
+    a { color: var(--azul); }
+    .nota {
+        background: #fff8df;
+        border-left: 4px solid var(--amarillo);
+        padding: 12px 16px;
+        margin: 18px 0;
+    }
+    .pie {
+        margin-top: 55px;
+        padding-top: 15px;
+        border-top: 1px solid #ccd3d9;
+        text-align: center;
+        color: #65727c;
+        font-size: 13px;
+    }
+    @media print {
+        body { background: white; }
+        .documento {
+            margin: 0;
+            padding: 20px;
+            box-shadow: none;
+            max-width: none;
+        }
+        a { color: inherit; text-decoration: none; }
+        h2, h3 { break-after: avoid; }
+        table, pre { break-inside: avoid; }
+    }
+    @media (max-width: 700px) {
+        .documento { margin: 0; padding: 25px 18px; }
+        .portada h1 { font-size: 32px; }
+    }
+</style>
+</head>
+<body>
+<main class="documento">
+
+<section class="portada">
+    <h1>EcoFerre</h1>
+    <h2>Ferretería y Energía Sustentable</h2>
+    <h2>Manual Técnico del Sistema</h2>
+    <p>
+        <strong>Documentación técnica en español</strong><br>
+        Versión documental 1.0.0<br>
+        Diciembre de 2026
+    </p>
+</section>
+
+<h2>Índice</h2>
+<ol>
+    <li><a href="#introduccion">Introducción</a></li>
+    <li><a href="#objetivos">Objetivos del sistema</a></li>
+    <li><a href="#arquitectura">Arquitectura MVC</a></li>
+    <li><a href="#estructura">Estructura del proyecto</a></li>
+    <li><a href="#controladores">Controladores</a></li>
+    <li><a href="#modelos">Modelos</a></li>
+    <li><a href="#modulos">Módulos funcionales</a></li>
+    <li><a href="#base-datos">Base de datos</a></li>
+    <li><a href="#conexion">Conexión a la base de datos</a></li>
+    <li><a href="#seguridad">Seguridad</a></li>
+    <li><a href="#tecnologias">Tecnologías utilizadas</a></li>
+    <li><a href="#documentacion">Documentación y pruebas</a></li>
+</ol>
+
+<h2 id="introduccion">1. Introducción</h2>
+<p>
+EcoFerre es un sistema web para la gestión de una ferretería.
+Permite administrar información de usuarios, clientes y productos,
+además de ofrecer funciones de tienda, carrito de compras y facturación.
+</p>
+<p>
+El proyecto está desarrollado en PHP y utiliza una arquitectura
+Modelo-Vista-Controlador (MVC), con una base de datos MariaDB/MySQL.
+</p>
+
+<h2 id="objetivos">2. Objetivos del sistema</h2>
+<ul>
+    <li>Administrar los usuarios y sus accesos.</li>
+    <li>Registrar y consultar información de clientes.</li>
+    <li>Administrar productos y categorías.</li>
+    <li>Mostrar un catálogo de productos.</li>
+    <li>Gestionar el carrito de compras.</li>
+    <li>Registrar compras y generar facturas.</li>
+    <li>Controlar el acceso a las funciones administrativas.</li>
+</ul>
+
+<h2 id="arquitectura">3. Arquitectura MVC</h2>
+<p>
+EcoFerre utiliza el patrón MVC, que separa las responsabilidades
+del sistema en tres componentes principales:
+</p>
+<ul>
+    <li><strong>Modelo:</strong> administra el acceso a los datos y las operaciones con la base de datos.</li>
+    <li><strong>Vista:</strong> presenta las pantallas y formularios al usuario.</li>
+    <li><strong>Controlador:</strong> recibe las solicitudes, ejecuta la lógica correspondiente y coordina modelos y vistas.</li>
+</ul>
+
+<h3>Flujo general de funcionamiento</h3>
+<pre>
+Usuario
+   |
+   v
+index.php
+   |
+   v
+routes/web.php
+   |
+   v
+Controlador
+   |
+   +------> Modelo ------> Base de datos
+   |
+   v
+Vista
+   |
+   v
+Respuesta al usuario
+</pre>
+
+<p>
+El archivo <code>index.php</code> es el punto de entrada.
+Cuando se recibe una solicitud con el parámetro <code>page</code>,
+se cargan las rutas definidas en <code>routes/web.php</code>.
+</p>
+
+<h2 id="estructura">4. Estructura del proyecto</h2>
+<table>
+<tr><th>Directorio o archivo</th><th>Descripción</th></tr>
+<tr><td><code>app/controllers/</code></td><td>Contiene los controladores del sistema.</td></tr>
+<tr><td><code>app/models/</code></td><td>Contiene los modelos que trabajan con los datos.</td></tr>
+<tr><td><code>app/views/</code></td><td>Contiene las interfaces y pantallas del sistema.</td></tr>
+<tr><td><code>assets/</code></td><td>Contiene recursos como CSS, JavaScript, imágenes y Bootstrap local.</td></tr>
+<tr><td><code>config/</code></td><td>Contiene la configuración de la base de datos.</td></tr>
+<tr><td><code>routes/</code></td><td>Contiene la definición y control de las rutas.</td></tr>
+<tr><td><code>vendor/</code></td><td>Contiene las dependencias instaladas mediante Composer.</td></tr>
+<tr><td><code>docs/api/</code></td><td>Contiene la documentación generada por phpDocumentor.</td></tr>
+<tr><td><code>composer.json</code></td><td>Define las dependencias del proyecto.</td></tr>
+<tr><td><code>phpdoc.dist.xml</code></td><td>Configura la generación de documentación técnica.</td></tr>
+<tr><td><code>index.php</code></td><td>Punto de entrada principal de la aplicación.</td></tr>
+</table>
+
+<h2 id="controladores">5. Controladores</h2>
+<p>Los controladores reciben las solicitudes y coordinan las operaciones del sistema.</p>
+<table>
+<tr><th>Controlador</th><th>Responsabilidad principal</th></tr>
+<tr><td>AutenticacionController</td><td>Inicio de sesión, validación de credenciales y cierre de sesión.</td></tr>
+<tr><td>CarritoController</td><td>Agregar, actualizar, eliminar y vaciar productos del carrito.</td></tr>
+<tr><td>ClientesController</td><td>Consultar y administrar los registros de clientes.</td></tr>
+<tr><td>FacturacionController</td><td>Mostrar facturación, buscar clientes por NIT y confirmar compras.</td></tr>
+<tr><td>FacturasController</td><td>Consultar facturas, ver detalles e imprimir.</td></tr>
+<tr><td>HomeController</td><td>Mostrar la pantalla principal del sistema.</td></tr>
+<tr><td>ProductosController</td><td>Consultar y administrar productos.</td></tr>
+<tr><td>TiendaController</td><td>Mostrar la tienda y el catálogo de productos.</td></tr>
+<tr><td>UsuariosController</td><td>Administrar usuarios, credenciales, accesos y estado de cuentas.</td></tr>
+</table>
+
+<h2 id="modelos">6. Modelos</h2>
+<p>Los modelos encapsulan las operaciones relacionadas con los datos.</p>
+<table>
+<tr><th>Modelo</th><th>Responsabilidad principal</th></tr>
+<tr><td>Autenticacion</td><td>Buscar usuarios y verificar sus credenciales.</td></tr>
+<tr><td>Categoria</td><td>Consultar categorías de productos.</td></tr>
+<tr><td>Cliente</td><td>Consultar, insertar, actualizar y eliminar clientes.</td></tr>
+<tr><td>Conexion</td><td>Crear y reutilizar la conexión PDO a la base de datos.</td></tr>
+<tr><td>Factura</td><td>Registrar compras y consultar facturas y sus detalles.</td></tr>
+<tr><td>Producto</td><td>Consultar y administrar productos.</td></tr>
+<tr><td>Usuario</td><td>Administrar datos de usuarios, credenciales y estado de cuentas.</td></tr>
+</table>
+
+<h2 id="modulos">7. Módulos funcionales</h2>
+
+<h3>7.1 Autenticación</h3>
+<p>
+Permite iniciar sesión mediante credenciales registradas y cerrar la sesión.
+El sistema utiliza información de sesión para identificar al usuario autenticado.
+</p>
+
+<h3>7.2 Administración de usuarios</h3>
+<p>
+Permite consultar, registrar, editar y eliminar usuarios, además de administrar
+sus credenciales, asignar accesos y cambiar el estado de sus cuentas.
+</p>
+
+<h3>7.3 Clientes</h3>
+<p>
+Permite consultar y administrar los datos de los clientes, incluyendo NIT,
+nombres, apellidos y teléfono.
+</p>
+
+<h3>7.4 Productos y categorías</h3>
+<p>
+Permite consultar productos y categorías, así como realizar operaciones
+administrativas sobre los productos.
+</p>
+
+<h3>7.5 Tienda y catálogo</h3>
+<p>
+Presenta los productos disponibles para que el usuario pueda explorar
+el catálogo de la ferretería.
+</p>
+
+<h3>7.6 Carrito de compras</h3>
+<p>
+Permite agregar productos, actualizar cantidades, eliminar elementos
+y vaciar el carrito.
+</p>
+
+<h3>7.7 Facturación</h3>
+<p>
+Permite identificar al cliente mediante su NIT, completar sus datos cuando
+se encuentra registrado, confirmar la compra y consultar el resultado.
+</p>
+
+<h3>7.8 Consulta e impresión de facturas</h3>
+<p>
+Permite consultar las facturas registradas, revisar sus detalles
+y acceder a la opción de impresión.
+</p>
+
+<h2 id="base-datos">8. Base de datos</h2>
+<p>
+La base de datos utilizada por el sistema se denomina
+<code>ecoferre_db</code>.
+Está compuesta por las siguientes tablas identificadas en los modelos:
+</p>
+<table>
+<tr><th>Tabla</th><th>Uso</th></tr>
+<tr><td><code>usuarios</code></td><td>Información de los usuarios del sistema.</td></tr>
+<tr><td><code>credenciales</code></td><td>Datos de autenticación y acceso de los usuarios.</td></tr>
+<tr><td><code>clientes</code></td><td>Información de los clientes.</td></tr>
+<tr><td><code>categorias</code></td><td>Clasificación de los productos.</td></tr>
+<tr><td><code>productos</code></td><td>Información de los productos e inventario.</td></tr>
+<tr><td><code>facturas</code></td><td>Información general de las compras facturadas.</td></tr>
+<tr><td><code>detalle_factura</code></td><td>Productos y detalles correspondientes a cada factura.</td></tr>
+</table>
+
+<h2 id="conexion">9. Conexión a la base de datos</h2>
+<p>
+La configuración se encuentra en <code>config/database.php</code>.
+Los parámetros de conexión se definen mediante constantes:
+</p>
+<ul>
+    <li><code>DB_HOST</code>: servidor de base de datos.</li>
+    <li><code>DB_NAME</code>: nombre de la base de datos.</li>
+    <li><code>DB_USER</code>: usuario de conexión.</li>
+    <li><code>DB_PASS</code>: contraseña de conexión.</li>
+</ul>
+<p>
+El archivo <code>app/models/Conexion.php</code> utiliza PDO.
+La conexión se conserva en una propiedad estática para reutilizarla
+durante la ejecución de la aplicación.
+</p>
+<p>
+La conexión establece el modo de errores mediante excepciones y configura
+el modo de recuperación de resultados como arreglos asociativos.
+Las credenciales no se incluyen en este manual.
+</p>
+
+<h2 id="seguridad">10. Seguridad</h2>
+
+<h3>10.1 Protección de sesión</h3>
+<p>
+El punto de entrada configura el modo estricto de sesiones y establece
+atributos de seguridad para la cookie de sesión:
+</p>
+<ul>
+    <li><strong>HttpOnly:</strong> impide el acceso a la cookie mediante JavaScript.</li>
+    <li><strong>SameSite=Lax:</strong> establece una política de envío de cookies entre sitios.</li>
+    <li><strong>Secure:</strong> se activa cuando la conexión utiliza HTTPS.</li>
+    <li><strong>Modo estricto:</strong> activa <code>session.use_strict_mode</code>.</li>
+</ul>
+
+<h3>10.2 Protección CSRF</h3>
+<p>
+El sistema genera un token CSRF aleatorio y verifica los tokens enviados
+en las solicitudes protegidas. La comparación se realiza con
+<code>hash_equals()</code>. Las solicitudes que no cumplen la validación
+son rechazadas.
+</p>
+
+<h3>10.3 Control de acceso</h3>
+<p>
+Las rutas administrativas verifican el rol del usuario autenticado.
+Las operaciones reservadas al administrador no deben estar disponibles
+para usuarios con permisos limitados.
+</p>
+
+<h3>10.4 Tiempo de inactividad</h3>
+<p>
+El sistema controla la actividad de la sesión y aplica un límite de
+inactividad de 900 segundos (15 minutos).
+</p>
+
+<h3>10.5 Política de seguridad de contenido</h3>
+<p>
+El archivo <code>index.php</code> genera un nonce aleatorio y envía
+la cabecera Content-Security-Policy (CSP). La política restringe
+la carga de recursos, limita el origen de scripts y estilos,
+y prohíbe objetos y marcos externos.
+</p>
+
+<h2 id="tecnologias">11. Tecnologías utilizadas</h2>
+<table>
+<tr><th>Tecnología</th><th>Uso</th></tr>
+<tr><td>PHP</td><td>Lenguaje de programación del servidor.</td></tr>
+<tr><td>PDO</td><td>Acceso a la base de datos.</td></tr>
+<tr><td>MariaDB / MySQL</td><td>Gestión de la base de datos.</td></tr>
+<tr><td>HTML5</td><td>Estructura de las páginas.</td></tr>
+<tr><td>CSS</td><td>Presentación visual.</td></tr>
+<tr><td>JavaScript</td><td>Interacciones del lado del cliente.</td></tr>
+<tr><td>Bootstrap local</td><td>Componentes y estilos de interfaz.</td></tr>
+<tr><td>Apache / XAMPP</td><td>Entorno de ejecución local.</td></tr>
+<tr><td>Composer</td><td>Administración de dependencias PHP.</td></tr>
+</table>
+
+<h2 id="documentacion">12. Documentación y pruebas</h2>
+
+<h3>12.1 phpDocumentor</h3>
+<p>
+El proyecto utiliza phpDocumentor para generar documentación automática
+a partir del código PHP. Los archivos generados se almacenan en
+<code>docs/api/</code>.
+</p>
+<p>Comando utilizado para generar la documentación:</p>
+<pre>php phpDocumentor run -c phpdoc.dist.xml</pre>
+
+<h3>12.2 PHPUnit</h3>
+<p>
+PHPUnit está instalado como dependencia de desarrollo para implementar
+y ejecutar pruebas automatizadas. La instalación de la herramienta
+no significa que todos los módulos ya cuenten con pruebas.
+</p>
+<p>Comando para consultar la versión instalada:</p>
+<pre>vendor/bin/phpunit --version</pre>
+
+<h3>12.3 Ubicación de este manual</h3>
+<p>
+Este documento corresponde al manual técnico en español y se encuentra
+en <code>docs/documentacion_tecnica_es.html</code>.
+Es complementario a la documentación automática de phpDocumentor;
+no reemplaza los archivos generados en <code>docs/api/</code>.
+</p>
+
+<div class="nota">
+<strong>Nota:</strong> Este manual describe la estructura y las funciones
+identificadas en el proyecto. Debe actualizarse cuando se incorporen
+nuevos módulos, rutas, modelos o medidas de seguridad.
+</div>
+
+<footer class="pie">
+    EcoFerre — Ferretería y Energía Sustentable<br>
+    Manual técnico del sistema · Versión documental 1.0.0
+</footer>
+
+</main>
+</body>
+</html>

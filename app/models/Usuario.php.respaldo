@@ -1,0 +1,236 @@
+<?php
+require_once __DIR__ . '/Conexion.php';
+
+class Usuario
+{
+    private $conexion;
+    private $tabla = 'usuarios';
+
+    public function __construct()
+    {
+        $this->conexion = Conexion::conectar();
+    }
+
+    // Obtener todos los usuarios y el estado de sus credenciales.
+    public function obtenerTodos()
+    {
+        $sql = "SELECT
+                    u.*,
+                    c.nombre_usuario,
+                    c.rol,
+                    c.estado AS estado_cuenta
+                FROM {$this->tabla} u
+                LEFT JOIN credenciales c
+                    ON c.usuario_id = u.id
+                ORDER BY u.id";
+
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    // Obtener un usuario por su identificador.
+    public function obtenerPorId($id)
+    {
+        $sql = "SELECT *
+                FROM {$this->tabla}
+                WHERE id = :id";
+
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetch();
+    }
+
+    // Contar los usuarios registrados.
+    public function contar()
+    {
+        $sql = "SELECT COUNT(*) AS total
+                FROM {$this->tabla}";
+
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetch();
+    }
+
+    // Registrar los datos personales de un usuario.
+    public function insertar($nombres, $apellidos, $telefono)
+    {
+        $sql = "INSERT INTO usuarios
+                    (nombres, apellidos, telefono)
+                VALUES
+                    (:nombres, :apellidos, :telefono)";
+
+        $stmt = $this->conexion->prepare($sql);
+
+        return $stmt->execute([
+            ':nombres' => $nombres,
+            ':apellidos' => $apellidos,
+            ':telefono' => $telefono
+        ]);
+    }
+
+    // Actualizar los datos personales.
+    public function actualizar($id, $nombres, $apellidos, $telefono)
+    {
+        $sql = "UPDATE usuarios
+                SET nombres = :nombres,
+                    apellidos = :apellidos,
+                    telefono = :telefono
+                WHERE id = :id";
+
+        $stmt = $this->conexion->prepare($sql);
+
+        return $stmt->execute([
+            ':id' => $id,
+            ':nombres' => $nombres,
+            ':apellidos' => $apellidos,
+            ':telefono' => $telefono
+        ]);
+    }
+
+    // Eliminar un usuario.
+    public function eliminar($id)
+    {
+        $sql = "DELETE FROM usuarios
+                WHERE id = :id";
+
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+
+        return $stmt->execute();
+    }
+
+    // Consultar las credenciales asociadas a un usuario.
+    public function obtenerCredenciales($usuarioId)
+    {
+        $sql = "SELECT
+                    id,
+                    usuario_id,
+                    nombre_usuario,
+                    rol,
+                    estado
+                FROM credenciales
+                WHERE usuario_id = :usuario_id
+                LIMIT 1";
+
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->bindValue(
+            ':usuario_id',
+            $usuarioId,
+            PDO::PARAM_INT
+        );
+        $stmt->execute();
+
+        return $stmt->fetch();
+    }
+
+    // Comprobar si un nombre de usuario ya existe.
+    public function existeNombreUsuario($nombreUsuario)
+    {
+        $sql = "SELECT COUNT(*)
+                FROM credenciales
+                WHERE nombre_usuario = :nombre_usuario";
+
+        $stmt = $this->conexion->prepare($sql);
+        $stmt->execute([
+            ':nombre_usuario' => $nombreUsuario
+        ]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    // Asignar credenciales a un usuario existente.
+    public function asignarCredenciales(
+        $usuarioId,
+        $nombreUsuario,
+        $contrasena
+    ) {
+        try {
+            $this->conexion->beginTransaction();
+
+            // Verificar que el usuario exista.
+            $usuario = $this->obtenerPorId($usuarioId);
+
+            if (!$usuario) {
+                $this->conexion->rollBack();
+                return false;
+            }
+
+            // Evitar asignar una segunda cuenta a la misma persona.
+            $credenciales = $this->obtenerCredenciales($usuarioId);
+
+            if ($credenciales) {
+                $this->conexion->rollBack();
+                return false;
+            }
+
+            // Cifrar la contraseña antes de guardarla.
+            $passwordHash = password_hash(
+                $contrasena,
+                PASSWORD_DEFAULT
+            );
+
+            $sql = "INSERT INTO credenciales
+                        (
+                            usuario_id,
+                            nombre_usuario,
+                            password_hash,
+                            rol,
+                            estado
+                        )
+                    VALUES
+                        (
+                            :usuario_id,
+                            :nombre_usuario,
+                            :password_hash,
+                            'usuario',
+                            'activo'
+                        )";
+
+            $stmt = $this->conexion->prepare($sql);
+
+            $stmt->execute([
+                ':usuario_id' => $usuarioId,
+                ':nombre_usuario' => $nombreUsuario,
+                ':password_hash' => $passwordHash
+            ]);
+
+            $this->conexion->commit();
+
+            return true;
+        } catch (PDOException $e) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+
+            // Un nombre de usuario duplicado también será rechazado.
+            return false;
+        }
+    }
+    
+    // Cambiar el estado de las credenciales de un usuario.
+    public function cambiarEstadoCuenta($usuarioId, $nuevoEstado)
+    {
+        // Solo se permiten estos dos estados en esta operacion.
+        if (!in_array($nuevoEstado, ['activo', 'rechazado'], true)) {
+            return false;
+        }
+
+        $sql = "UPDATE credenciales
+                SET estado = :estado
+                WHERE usuario_id = :usuario_id";
+
+        $stmt = $this->conexion->prepare($sql);
+
+        return $stmt->execute([
+            ':estado' => $nuevoEstado,
+            ':usuario_id' => $usuarioId
+        ]);
+    }
+
+}
+?>

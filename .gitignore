@@ -1,0 +1,11 @@
+﻿# Respaldos de bases de datos
+/respaldos/*.sql
+
+# Credenciales y variables de entorno
+.env
+.env.*
+
+# Archivos temporales
+/.phpunit.cache/
+/build/
+*.log
